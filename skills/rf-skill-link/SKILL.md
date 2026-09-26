@@ -1,7 +1,7 @@
 ---
 name: rf-skill-link
-description: "把指定 Skill 仓库软链接到全局 ~/.agents/skills。用户明确要求链接或汇聚 Skill 仓库时使用。"
-version: 1.3.0
+description: "把指定 Skill 仓库软链接到全局 ~/.agents/skills，或加 --agy 链接到 ~/.gemini/config/skills（Antigravity CLI）。用户明确要求链接或汇聚 Skill 仓库时使用。"
+version: 1.4.0
 ---
 
 # Skill 全局链接
@@ -37,6 +37,9 @@ bash {baseDir}/scripts/link.sh --dry-run
 # 指定目标目录
 bash {baseDir}/scripts/link.sh ~/my-skills
 
+# 链接到 Antigravity CLI (agy) 用户级目录 ~/.gemini/config/skills
+bash {baseDir}/scripts/link.sh --agy
+
 # 指定源目录（不依赖自动探测）
 bash {baseDir}/scripts/link.sh --source ~/code/foo/skills --target ~/.agents/skills
 
@@ -52,6 +55,7 @@ bash {baseDir}/scripts/link.sh --force
 ## 行为
 
 - **自动探测源目录**：git 仓库根下 `skills/`，其次 `.claude/skills/`，再次 git 根 `SKILL.md`（单 skill 仓库，如 web-access，仓库根本身就是一个 skill，整体作为一个链接、链接名取目录名），最后回退到 git 仓库根一级目录（skill 直接平铺在根下的仓库，如 khazix-skills；要求根下存在含 `SKILL.md` 的一级子目录）；都不匹配或不在 git 仓库时，用 `--source` 显式指定（`--source` 指向的目录本身含 `SKILL.md` 时同样按单 skill 仓库处理）
+- **Antigravity CLI (`--agy`)**：目标设为 `~/.gemini/config/skills`，每个 skill 链接为 `~/.gemini/config/skills/<skill_name>/`，满足其 `<skill_name>/SKILL.md` 的用户级目录约定；等价于 `--target ~/.gemini/config/skills`，可被后续 `--target`/位置参数覆盖。同时也要 `~/.agents/skills` 的话分两次跑
 - **仅链接合法 skill**：源目录下只有包含 `SKILL.md` 的一级子目录才算 skill；其余（无 `SKILL.md` 的目录）列出并忽略
 - **绝对路径软链接**：与 `~/.agents/skills` 的现有约定一致，目标目录里的链接可读性好；同项目内的相对链接场景请用 `rf-skill-sync`
 - **幂等**：指向正确的链接跳过；指向错误的自动修复；重复运行安全

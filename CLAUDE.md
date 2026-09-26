@@ -37,4 +37,4 @@ skillctl/
 - **初始化新项目**: `skills-init` 或 `/rf-skill-init`
 - **同步项目 Skill**: `skills-sync` 或 `/rf-skill-sync`
 - **诊断 skill 健康**: `skills-doctor` 或 `/rf-skill-doctor`
-- **链接仓库 Skill 到全局目录**: `skills-link` 或 `/rf-skill-link`（默认 `~/.agents/skills`）
+- **链接仓库 Skill 到全局目录**: `skills-link` 或 `/rf-skill-link`（默认 `~/.agents/skills`；`--agy` 链到 `~/.gemini/config/skills`）

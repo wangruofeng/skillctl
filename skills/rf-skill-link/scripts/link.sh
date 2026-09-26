@@ -10,6 +10,7 @@
 # 用法:
 #   ./link.sh                     链接到 ~/.agents/skills
 #   ./link.sh <目标目录>           链接到指定目录
+#   ./link.sh --agy               链接到 ~/.gemini/config/skills（Antigravity CLI 用户级目录）
 #   ./link.sh --source <目录>     指定源目录
 #   ./link.sh --dry-run           预览，不做任何修改
 #   ./link.sh --remove            摘除目标目录中指向本仓库的所有链接
@@ -28,6 +29,8 @@ usage() {
 选项:
   --source <目录>   指定源 skill 目录
   --target <目录>   指定目标目录（与位置参数等价，后者优先）
+  --agy             目标设为 ~/.gemini/config/skills（Antigravity CLI 用户级 skill 目录，
+                    等价于 --target ~/.gemini/config/skills，可被后续 --target/位置参数覆盖）
   --dry-run         预览，不做任何修改
   --force, -f       强制覆盖目标中同名真实目录/文件（破坏性：会被移动到系统 Trash，慎用）
   --remove          摘除目标目录中指向本仓库的所有链接（含失效链接）
@@ -51,6 +54,7 @@ while [[ $# -gt 0 ]]; do
       TARGET="$2"; shift 2 ;;
     --dry-run) DRY_RUN=true; shift ;;
     --force|-f) FORCE=true; shift ;;
+    --agy|--antigravity) TARGET="${HOME}/.gemini/config/skills"; shift ;;
     --remove)  REMOVE=true; shift ;;
     -h|--help) usage; exit 0 ;;
     -*)        echo "错误: 未知参数: $1" >&2; usage >&2; exit 1 ;;
