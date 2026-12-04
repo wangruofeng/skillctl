@@ -49,17 +49,12 @@ if [[ ${#TARGETS[@]} -eq 0 ]]; then
   echo "  正在自动扫描 .xxx/skills 目录..."
   # 仅匹配一级隐藏目录 .<agent>/skills；跳过更深层嵌套（如 .git/modules/.claude/skills）
   # 与 git 内部目录 .git/...，避免误把 git 子模块镜像库当成同步目标
-  skills_re='^\.[^/]+/skills$'
-  while IFS= read -r -d '' dir; do
-    # 转换为相对于项目根目录的路径
-    rel_path="${dir#$PROJECT_ROOT/}"
-    if [[ "$rel_path" =~ $skills_re \
-          && "$rel_path" != ".claude/skills" \
-          && "$rel_path" != .git/* ]]; then
-      TARGETS+=("$rel_path")
-    fi
-  done < <(find "$PROJECT_ROOT" -maxdepth 2 -type d -name "skills" \
-            -path "*/.[^/]*/skills" -not -path "*/.git/*" -print0 2>/dev/null | sort -z)
+  for dir in "$PROJECT_ROOT"/.[!.]*/skills; do
+    [[ -d "$dir" && ! -L "$dir" ]] || continue
+    rel_path="${dir#"$PROJECT_ROOT/"}"
+    [[ "$rel_path" == ".claude/skills" || "$rel_path" == ".git/skills" ]] && continue
+    TARGETS+=("$rel_path")
+  done
 
   # 如果没有找到，使用默认值
   if [[ ${#TARGETS[@]} -eq 0 ]]; then
@@ -76,18 +71,24 @@ echo
 # 收集源 skills 列表
 source_names=()
 for skill_dir in "$CLAUDE_SKILLS"/*/; do
-  name="$(basename "$skill_dir")"
+  [[ -d "$skill_dir" ]] || continue
+  name="${skill_dir%/}"
+  name="${name##*/}"
   [[ "$name" == "rf-skill-sync" ]] && continue
   source_names+=("$name")
 done
 
-echo "源 skills (${#source_names[@]}):"
-printf "  %s\n" "${source_names[@]}" | sort
+echo "源 skills: ${#source_names[@]}"
 echo
 
 for target_rel in "${TARGETS[@]}"; do
   target_dir="$PROJECT_ROOT/$target_rel"
   echo "▶ 处理目标: $target_rel"
+
+  if [[ "$target_dir" -ef "$CLAUDE_SKILLS" ]]; then
+    echo "  跳过：与源目录相同"
+    continue
+  fi
 
   if [[ ! -d "$target_dir" ]]; then
     echo "  目录不存在，创建: $target_dir"
@@ -99,40 +100,40 @@ for target_rel in "${TARGETS[@]}"; do
   skipped=0
 
   # 1) 为每个源 skill 创建或更新软连接
-  for name in "${source_names[@]}"; do
+  for name in ${source_names[@]+"${source_names[@]}"}; do
     link="$target_dir/$name"
     expected_target="../../.claude/skills/$name"
 
     if [[ -L "$link" ]]; then
       current="$(readlink "$link")"
       if [[ "$current" == "$expected_target" ]]; then
-        ((skipped++))
+        ((++skipped))
       else
-        echo "  更新: $name (指向错误 → 修复)"
+        $DRY_RUN && echo "  更新: $name (指向错误 → 修复)"
         $DRY_RUN || ln -sfn "$expected_target" "$link"
-        ((added++))
+        ((++added))
       fi
     elif [[ -d "$link" ]]; then
-      echo "  跳过: $name (是真实目录，不是软连接)"
-      ((skipped++))
+      $DRY_RUN && echo "  跳过: $name (是真实目录，不是软连接)"
+      ((++skipped))
     elif [[ -e "$link" ]]; then
-      echo "  跳过: $name (是文件，不是软连接)"
-      ((skipped++))
+      $DRY_RUN && echo "  跳过: $name (是文件，不是软连接)"
+      ((++skipped))
     else
-      echo "  新增: $name"
+      $DRY_RUN && echo "  新增: $name"
       $DRY_RUN || ln -s "$expected_target" "$link"
-      ((added++))
+      ((++added))
     fi
   done
 
   # 2) 删除断连/失效的软连接
   for link in "$target_dir"/*; do
     [[ ! -L "$link" ]] && continue
-    name="$(basename "$link")"
-    if [[ ! -e "$link" ]]; then
-      echo "  删除: $name (源 skill 已不存在)"
+    name="${link##*/}"
+    if [[ ! -e "$link" && "$(readlink "$link")" == "../../.claude/skills/$name" ]]; then
+      $DRY_RUN && echo "  删除: $name (源 skill 已不存在)"
       $DRY_RUN || rm "$link"
-      ((removed++))
+      ((++removed))
     fi
   done
 
