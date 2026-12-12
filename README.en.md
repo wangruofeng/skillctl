@@ -13,7 +13,7 @@ This project contains the following core utility Skills to optimize and automate
 | [rf-skill-init](skills/rf-skill-init/SKILL.md) | Env Initialization | **Baseline Mode**: Uses `.claude/skills/` as the single source of truth, automatically creating symlink environments for zcode/codex. |
 | [rf-skill-sync](skills/rf-skill-sync/SKILL.md) | Cross-env Sync | **Instant Sync**: Maintains consistency across all Agent Skill directories via symlinks and auto-cleans broken links. |
 | [rf-skill-installer](skills/rf-skill-installer/SKILL.md) | Quick Install | **One-click Deploy**: Automatically generates `npx skills add` commands from GitHub URLs and checks for dependencies. |
-| [rf-commit-push](skills/rf-commit-push/SKILL.md) | Git Automation | **Atomic Operations**: Analyzes diffs to generate conventional commit messages and completes stage, commit, and push in one go. |
+| [rf-commit-push](skills/rf-commit-push/SKILL.md) | Git Automation | Reviews changes, runs checks and creates conventional commits. Pushes only on request. |
 | [rf-skill-doctor](skills/rf-skill-doctor/SKILL.md) | Health Check | **Diagnostics & Autofix**: Scans the single-store, multi-consumer model for link integrity, lock-file consistency, and directory standards; `--autofix` applies every safe repair in one shot. |
 | [rf-skill-link](skills/rf-skill-link/SKILL.md) | Global Link | **Repo Aggregation**: Symlinks a repo's skills (`skills/` container, flat layout, or the repo root itself being a single skill) into a single directory (default `~/.agents/skills`), aggregating skills from multiple repos in one place. |
 
@@ -37,7 +37,7 @@ When you find a great GitHub Skill repository:
 ### 4. Rapid Code Commitment
 After completing a development milestone:
 - Trigger: `/rf-commit-push` or "git commit code".
-- Effect: Automatically analyzes changes and pushes to the remote without tedious Git commands.
+- Effect: Commits locally by default. Ask to commit and push to include the remote step.
 
 ### 5. Troubleshooting
 When a Skill is not working or the directory structure is messy:

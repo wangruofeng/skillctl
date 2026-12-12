@@ -15,7 +15,7 @@
 | [rf-skill-init](skills/rf-skill-init/SKILL.md) | 环境初始化 | **基座模式**：以 `.claude/skills/` 为唯一事实源，自动为 zcode/codex 创建软链接环境。 |
 | [rf-skill-sync](skills/rf-skill-sync/SKILL.md) | 跨环境同步 | **即时同步**：通过软链接保持项目内所有 Agent 的 Skill 目录一致，自动清理失效链接。 |
 | [rf-skill-installer](skills/rf-skill-installer/SKILL.md) | 快速安装 | **一键部署**：从 GitHub URL 自动生成 `npx skills add` 命令并检查安装依赖。 |
-| [rf-commit-push](skills/rf-commit-push/SKILL.md) | Git 自动化 | **原子操作**：分析 Diff 生成规范 Commit Message，并一口气完成暂存、提交与推送。 |
+| [rf-commit-push](skills/rf-commit-push/SKILL.md) | Git 自动化 | 审查变更、运行检查并创建规范提交，按需推送。 |
 | [rf-skill-doctor](skills/rf-skill-doctor/SKILL.md) | 状态诊断 | **诊断与修复**：扫描单库多环境（Single-store）的链接完整性、Lock 文件一致性与目录规范；`skills-doctor --autofix` 一键完成全部安全修复。 |
 | [rf-skill-link](skills/rf-skill-link/SKILL.md) | 全局链接 | **仓库汇聚**：将仓库 skill（`skills/` 容器、根下平铺、或仓库根本身即单个 skill）软链接到统一目录（默认 `~/.agents/skills`，`--agy` 链到 `~/.gemini/config/skills`），多仓库 skill 一处汇聚。 |
 
@@ -39,7 +39,7 @@
 ### 4. 快速提交代码
 完成一个阶段性开发任务后：
 - 触发：`/rf-commit-push` 或 `git 提交代码`
-- 效果：自动分析改动并推送到远端，无需繁琐的 Git 命令。
+- 效果：默认只提交到本地。明确要求“提交并推送”时才推送。
 
 ### 5. 故障排查
 当发现 Skill 没生效或目录混乱时：
